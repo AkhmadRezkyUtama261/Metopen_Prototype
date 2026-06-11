@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Monitoring System - Prototype</title>
+    <!-- Link CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ==================== AUTHENTICATION CONTAINER ==================== -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Running Monitoring</h1>
+                <p>Sistem Pemantauan Latihan Lari Anda</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+                <div id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Daftar</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" class="input-control" placeholder="Masukkan username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="input-control" placeholder="Masukkan password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Masuk ke Sistem</button>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+                    Gunakan username: <strong style="color: var(--primary-color)">akhmad</strong> & password: <strong style="color: var(--primary-color)">password</strong>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="auth-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="reg-name">Nama Lengkap</label>
+                    <input type="text" id="reg-name" class="input-control" placeholder="Contoh: Akhmad Rezky Utama" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" class="input-control" placeholder="Contoh: akhmad@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-username">Username Baru</label>
+                    <input type="text" id="reg-username" class="input-control" placeholder="Buat username unik" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" class="input-control" placeholder="Buat password aman" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Daftar Akun</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== MAIN APPLICATION LAYOUT ==================== -->
+    <div id="app-container" class="app-container" style="display: none;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <h2>Running System</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a class="sidebar-link active" onclick="navigateTo('dashboard')" id="nav-dashboard">
+                        <!-- Dashboard Icon SVG -->
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="navigateTo('jadwal')" id="nav-jadwal">
+                        <!-- Calendar/Schedule Icon SVG -->
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        Jadwal Latihan
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="navigateTo('aktivitas')" id="nav-aktivitas">
+                        <!-- Run/Activity Icon SVG -->
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Aktivitas Latihan
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="navigateTo('riwayat')" id="nav-riwayat">
+                        <!-- History/Clock Icon SVG -->
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Riwayat Latihan
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="navigateTo('statistik')" id="nav-statistik">
+                        <!-- Stats/Chart Icon SVG -->
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                        </svg>
+                        Statistik Latihan
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link" onclick="navigateTo('reminder')" id="nav-reminder">
+                        <!-- Bell/Reminder Icon SVG -->
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        Reminder Latihan
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper">
+            <!-- Header bar -->
+            <header class="header">
+                <!-- Mobile hamburger button -->
+                <button class="menu-toggle" onclick="toggleMobileSidebar()">
+                    <svg style="width: 24px; height: 24px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <h1 id="page-title">Running Monitoring System</h1>
+                <div class="header-user">
+                    <span class="user-name" id="profile-name">Nama Pengguna</span>
+                    <button onclick="handleLogout()" class="btn btn-secondary" style="padding: 0.5rem 1.25rem; font-size: 0.9rem; border-radius: 9999px;">Logout</button>
+                </div>
+            </header>
+
+            <!-- Dynamic View Panel Container -->
+            <div class="content-container">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="view-section active">
+                    <div class="alert-banner">
+                        <h2>Dashboard Monitoring Latihan Lari</h2>
+                        <p>Membantu pengguna mengelola jadwal dan aktivitas latihan lari secara lebih terorganisir.</p>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid" id="dashboard-metrics">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- Double Panel Layout -->
+                    <div class="double-panel">
+                        <!-- Left Panel: Reminder Banner -->
+                        <div class="panel-card" style="display: flex; flex-direction: column;">
+                            <h3 class="panel-title">Reminder Terdekat</h3>
+                            <div class="reminder-banner-container" id="dashboard-reminder-banner">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Weekly Progress -->
+                        <div class="panel-card">
+                            <h3 class="panel-title">Progress Mingguan</h3>
+                            <div id="weekly-progress-list">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 2. JADWAL LATIHAN VIEW -->
+                <section id="view-jadwal" class="view-section">
+                    <!-- Form Input Jadwal -->
+                    <div class="form-panel-card">
+                        <form id="form-jadwal" class="inline-form" onsubmit="handleAddSchedule(event)">
+                            <div class="form-group">
+                                <label for="sched-date">Tanggal</label>
+                                <input type="text" id="sched-date" class="input-control" placeholder="Contoh: Senin, 02 Juni 2026" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sched-time">Waktu</label>
+                                <input type="text" id="sched-time" class="input-control" placeholder="Contoh: 06:30 --" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sched-type">Jenis Latihan</label>
+                                <input type="text" id="sched-type" class="input-control" placeholder="Contoh: Easy Run / Interval" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sched-target">Target</label>
+                                <input type="text" id="sched-target" class="input-control" placeholder="Contoh: 5 KM" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Tambah Jadwal</button>
+                        </form>
+                    </div>
+
+                    <!-- List Jadwal Latihan -->
+                    <div class="table-card">
+                        <div class="table-title">Jadwal Latihan</div>
+                        <div class="responsive-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Waktu</th>
+                                        <th>Jenis Latihan</th>
+                                        <th>Target</th>
+                                        <th style="width: 100px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-schedules-body">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 3. AKTIVITAS LATIHAN VIEW -->
+                <section id="view-aktivitas" class="view-section">
+                    <!-- Form Input Aktivitas -->
+                    <div class="form-panel-card">
+                        <form id="form-aktivitas" class="inline-form" onsubmit="handleAddActivity(event)">
+                            <div class="form-group">
+                                <label for="act-date">Tanggal</label>
+                                <input type="text" id="act-date" class="input-control" placeholder="Contoh: 02 Juni 2026" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="act-name">Aktivitas</label>
+                                <input type="text" id="act-name" class="input-control" placeholder="Contoh: Easy Run" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="act-distance">Jarak (KM)</label>
+                                <input type="number" id="act-distance" step="0.1" class="input-control" placeholder="Contoh: 5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="act-duration">Durasi (Menit)</label>
+                                <input type="number" id="act-duration" class="input-control" placeholder="Contoh: 35" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Catat Aktivitas</button>
+                        </form>
+                    </div>
+
+                    <!-- List Aktivitas Latihan -->
+                    <div class="table-card">
+                        <div class="table-title">Aktivitas Latihan</div>
+                        <div style="padding: 0 1.5rem 1rem 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                            Halaman ini digunakan untuk mencatat aktivitas latihan yang sedang atau baru selesai dilakukan pengguna.
+                        </div>
+                        <div class="responsive-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Aktivitas</th>
+                                        <th>Jarak</th>
+                                        <th>Durasi</th>
+                                        <th>Pace</th>
+                                        <th style="width: 100px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-activities-body">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 4. RIWAYAT LATIHAN VIEW -->
+                <section id="view-riwayat" class="view-section">
+                    <div class="history-header">
+                        <div>
+                            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">Riwayat Latihan</h2>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Menampilkan arsip dan histori seluruh latihan yang pernah dilakukan.</p>
+                        </div>
+                        <div class="search-box">
+                            <input type="text" id="history-search" placeholder="Cari latihan..." oninput="filterHistoryCards(this.value)">
+                        </div>
+                    </div>
+
+                    <!-- Cards Grid for history -->
+                    <div class="history-grid" id="history-cards-container">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </section>
+
+
+                <!-- 5. STATISTIK LATIHAN VIEW -->
+                <section id="view-statistik" class="view-section">
+                    <!-- Metrics grid -->
+                    <div class="metrics-grid" id="stats-metrics">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- Dynamic progress & horizontal bar graph -->
+                    <div class="double-panel">
+                        <!-- Left Panel: Progress Summary -->
+                        <div class="panel-card">
+                            <h3 class="panel-title">Progress Summary</h3>
+                            <div id="stats-progress-list">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Grafik Perkembangan & duration summary -->
+                        <div class="panel-card">
+                            <h3 class="panel-title">Grafik Perkembangan</h3>
+                            <div class="chart-container" id="stats-graph-bars">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                            <div class="chart-summary-boxes" id="stats-summary-boxes">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail Statistik Latihan -->
+                    <div class="table-card" style="margin-top: 1.5rem;">
+                        <div class="table-title">Detail Statistik Latihan</div>
+                        <div class="responsive-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kategori</th>
+                                        <th>Hasil</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-stats-detail-body">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 6. REMINDER LATIHAN VIEW -->
+                <section id="view-reminder" class="view-section">
+                    <div class="history-header">
+                        <div>
+                            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">Reminder Latihan</h2>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Membantu pengguna menjaga konsistensi latihan lari.</p>
+                        </div>
+                        <button onclick="openReminderModal()" class="btn btn-primary">Tambah Reminder</button>
+                    </div>
+
+                    <!-- Reminder Cards List -->
+                    <div class="reminder-grid" id="reminders-list-container">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ==================== REMINDER MODAL DIALOG ==================== -->
+    <div id="reminder-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Tambah Reminder Baru</h3>
+                <button class="modal-close" onclick="closeReminderModal()">
+                    <svg style="width: 24px; height: 24px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="form-reminder" onsubmit="handleAddReminder(event)">
+                <div class="form-group">
+                    <label for="rem-type">Jenis Latihan</label>
+                    <input type="text" id="rem-type" class="input-control" placeholder="Contoh: Easy Run, Interval Run" required>
+                </div>
+                <div class="form-group">
+                    <label for="rem-time">Hari & Waktu</label>
+                    <input type="text" id="rem-time" class="input-control" placeholder="Contoh: Senin, 06:00 WIB" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeReminderModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Reminder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="js/db.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
